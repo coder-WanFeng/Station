@@ -451,10 +451,11 @@
 
     <script>
         "use strict";
-        // 直接在这里维护文章；chapter 是 Markdown 字符串数组，图片可写成 ![说明](images/flower.svg)。
+        // 文章使用 ?post=<slug> 路由；每篇设置唯一 slug。chapter 是 Markdown 字符串数组，图片可写成 ![说明](images/flower.svg)。
         // css 会在阅读文章时载入；script 保留为文章元数据，不会动态执行。
         const posts = [
             {
+                slug: "欢迎来到挽枫的小站",
                 title: "欢迎来到挽枫的小站",
                 chapter: [
                     "这里是挽枫发寄存思绪的地方。",
@@ -534,7 +535,7 @@
                 const more = makeElement("span", "read-more", "读一读这篇杂谈　→");
                 card.append(top, category, title, excerpt, more);
                 card.setAttribute("aria-label", `阅读：${post.title}`);
-                card.addEventListener("click", () => openArticle(post));
+                card.addEventListener("click", () => navigateToPost(post));
                 grid.append(card);
             });
         }
@@ -830,17 +831,59 @@
             currentArticleStyle = null;
         }
 
+        function getPostRouteId(post) {
+            return post.slug || post.title;
+        }
+
+        function getRoutedPost() {
+            const params = new URLSearchParams(window.location.search);
+            const routeId = params.get("post") || params.get("slug") || params.get("id");
+            if (!routeId) return null;
+            return posts.find((post) => getPostRouteId(post) === routeId || post.title === routeId) || null;
+        }
+
+        function syncArticleWithRoute() {
+            const post = getRoutedPost();
+            if (post) openArticle(post);
+            else closeArticle();
+        }
+
+        function navigateToPost(post) {
+            const url = new URL(window.location.href);
+            url.searchParams.delete("slug");
+            url.searchParams.delete("id");
+            url.searchParams.set("post", getPostRouteId(post));
+            window.history.pushState({ postRoute: getPostRouteId(post) }, "", url);
+            openArticle(post);
+        }
+
+        function returnToPostList() {
+            if (window.history.state && window.history.state.postRoute) {
+                window.history.back();
+                return;
+            }
+
+            const url = new URL(window.location.href);
+            url.searchParams.delete("post");
+            url.searchParams.delete("slug");
+            url.searchParams.delete("id");
+            window.history.replaceState(window.history.state, "", url);
+            closeArticle();
+        }
+
         document.addEventListener("keydown", (event) => {
-            if (event.key === "Escape" && !articleOverlay.hidden) closeArticle();
+            if (event.key === "Escape" && !articleOverlay.hidden) returnToPostList();
         });
-        document.getElementById("close-article").addEventListener("click", closeArticle);
+        document.getElementById("close-article").addEventListener("click", returnToPostList);
         document.getElementById("article-brand").addEventListener("click", (event) => {
             event.preventDefault();
-            closeArticle();
+            returnToPostList();
         });
+        window.addEventListener("popstate", syncArticleWithRoute);
         searchInput.addEventListener("input", renderPosts);
 
         render();
+        syncArticleWithRoute();
     </script>
 </body>
 </html>
