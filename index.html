@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f2ff">
+    <meta name="description" content="挽枫的小小角落，记录生活、灵感与喜欢的事。">
+    <title>挽枫的小站 · 把日子写成诗</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #383651;
+            --muted: #89879f;
+            --pink: #f3a8c8;
+            --blue: #a9c8f6;
+            --purple: #b6a8f4;
+            --paper: rgba(255, 255, 255, .76);
+            --line: rgba(114, 105, 161, .12);
+            --shadow: 0 18px 55px rgba(114, 105, 161, .13);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            font-family: "Nunito", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background:
+                radial-gradient(ellipse at 5% 2%, rgba(255, 206, 225, .62), transparent 34rem),
+                radial-gradient(ellipse at 95% 12%, rgba(184, 211, 255, .68), transparent 38rem),
+                linear-gradient(145deg, #fff8fc 0%, #f6f7ff 51%, #f0f7ff 100%);
+            min-height: 100vh;
+        }
+
+        button, input, textarea { font: inherit; }
+        button { color: inherit; }
+        .shell { width: min(1080px, calc(100% - 44px)); margin: 0 auto; }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 26px 0;
+        }
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            color: inherit;
+            text-decoration: none;
+            font-weight: 850;
+            letter-spacing: .02em;
+        }
+        .brand-mark {
+            display: grid;
+            width: 39px;
+            height: 39px;
+            place-items: center;
+            border-radius: 14px;
+            background: linear-gradient(140deg, #f8b9d1, #b9c9ff);
+            box-shadow: 0 7px 18px rgba(172, 158, 225, .22);
+            font-size: 19px;
+        }
+        .top-actions { display: flex; align-items: center; gap: 12px; }
+        .tiny-note { color: var(--muted); font-size: 13px; }
+        .button {
+            display: inline-flex;
+            min-height: 42px;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 0 17px;
+            border: 0;
+            border-radius: 14px;
+            background: linear-gradient(110deg, #f5b2ce, #bbc9ff);
+            box-shadow: 0 7px 18px rgba(169, 162, 225, .22);
+            color: #39344e;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 800;
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+        .button:hover { transform: translateY(-2px); box-shadow: 0 11px 22px rgba(169, 162, 225, .3); }
+        .button:focus-visible, .icon-button:focus-visible, input:focus-visible, textarea:focus-visible {
+            outline: 3px solid rgba(151, 139, 226, .42);
+            outline-offset: 3px;
+        }
+        .button.subtle {
+            border: 1px solid var(--line);
+            background: rgba(255,255,255,.72);
+            box-shadow: none;
+        }
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            display: grid;
+            min-height: 285px;
+            align-items: center;
+            grid-template-columns: 1fr 230px;
+            padding: 44px 62px;
+            border: 1px solid rgba(255,255,255,.78);
+            border-radius: 30px;
+            background: linear-gradient(115deg, rgba(255,255,255,.75), rgba(255,255,255,.48));
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(14px);
+        }
+        .hero::before, .hero::after {
+            position: absolute;
+            content: "";
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .hero::before {
+            width: 230px; height: 230px; right: 88px; top: -142px;
+            background: rgba(242, 183, 210, .25);
+        }
+        .hero::after {
+            width: 145px; height: 145px; right: -48px; bottom: -70px;
+            background: rgba(171, 196, 246, .28);
+        }
+        .eyebrow {
+            margin: 0 0 15px;
+            color: #8982b7;
+            font-size: 12px;
+            font-weight: 850;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+        }
+        h1 {
+            margin: 0;
+            font-family: "Noto Serif SC", "Songti SC", serif;
+            font-size: clamp(32px, 5vw, 48px);
+            font-weight: 700;
+            letter-spacing: .04em;
+            line-height: 1.35;
+        }
+        .hero-copy {
+            max-width: 490px;
+            margin: 14px 0 0;
+            color: #77758e;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+        .hero-art {
+            position: relative;
+            z-index: 1;
+            justify-self: center;
+            display: grid;
+            width: 154px;
+            height: 154px;
+            place-items: center;
+            border: 1px solid rgba(255,255,255,.8);
+            border-radius: 48% 52% 55% 45% / 43% 46% 54% 57%;
+            background: linear-gradient(145deg, rgba(255,210,229,.76), rgba(183,204,255,.79));
+            box-shadow: 0 17px 35px rgba(176, 163, 222, .23), inset 0 0 0 9px rgba(255,255,255,.22);
+            font-size: 62px;
+            transform: rotate(-8deg);
+        }
+        .sparkle { position: absolute; color: #fff; font-size: 23px; }
+        .sparkle.one { top: 7px; right: 0; }
+        .sparkle.two { bottom: 17px; left: -9px; font-size: 16px; }
+
+        .section-head {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 18px;
+            margin: 43px 2px 20px;
+        }
+        .section-title { margin: 0; font-size: 21px; font-weight: 850; }
+        .section-subtitle { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+        .search-wrap { position: relative; width: min(260px, 48%); }
+        .search-wrap span {
+            position: absolute; top: 50%; left: 14px; color: #a6a2ba; transform: translateY(-50%);
+        }
+        .search {
+            width: 100%;
+            height: 42px;
+            padding: 0 15px 0 39px;
+            border: 1px solid rgba(255,255,255,.9);
+            border-radius: 14px;
+            outline: none;
+            background: rgba(255,255,255,.67);
+            color: var(--ink);
+            box-shadow: 0 5px 16px rgba(114,105,161,.06);
+        }
+        .search::placeholder { color: #aaa7bb; }
+        .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 2px 20px; }
+        .filter {
+            padding: 7px 13px;
+            border: 1px solid transparent;
+            border-radius: 99px;
+            background: rgba(255,255,255,.55);
+            color: #817e96;
+            cursor: pointer;
+            font-size: 12px;
+            transition: .18s ease;
+        }
+        .filter:hover, .filter.active {
+            border-color: rgba(180, 169, 235, .3);
+            background: rgba(255,255,255,.92);
+            color: #625a91;
+            box-shadow: 0 4px 12px rgba(114,105,161,.08);
+        }
+        .post-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; }
+        .post-card {
+            display: flex;
+            min-height: 260px;
+            flex-direction: column;
+            padding: 22px;
+            border: 1px solid rgba(255,255,255,.9);
+            border-radius: 22px;
+            background: var(--paper);
+            box-shadow: 0 10px 28px rgba(114,105,161,.08);
+            cursor: pointer;
+            text-align: left;
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+        .post-card:hover { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(114,105,161,.14); }
+        .post-card:focus-visible { outline: 3px solid rgba(151,139,226,.42); outline-offset: 3px; }
+        .post-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .post-icon {
+            display: grid;
+            width: 43px;
+            height: 43px;
+            place-items: center;
+            border-radius: 15px;
+            background: linear-gradient(145deg, #ffe2ed, #e1e9ff);
+            font-size: 21px;
+        }
+        .post-date { color: #a09caf; font-size: 11px; }
+        .post-category {
+            display: inline-flex;
+            width: fit-content;
+            margin-top: 21px;
+            padding: 5px 10px;
+            border-radius: 99px;
+            background: #f3efff;
+            color: #877bb5;
+            font-size: 10px;
+            font-weight: 750;
+        }
+        .post-title { margin: 11px 0 8px; font-size: 17px; line-height: 1.5; }
+        .post-excerpt {
+            display: -webkit-box;
+            overflow: hidden;
+            margin: 0;
+            color: #858298;
+            font-size: 12px;
+            line-height: 1.8;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 3;
+        }
+        .read-more { margin-top: auto; padding-top: 17px; color: #8175b2; font-size: 11px; font-weight: 800; }
+        .empty-state {
+            grid-column: 1 / -1;
+            padding: 45px 20px;
+            border: 1px dashed rgba(139,130,181,.25);
+            border-radius: 20px;
+            color: var(--muted);
+            text-align: center;
+        }
+        footer { padding: 35px 0 27px; color: #a19db2; font-size: 11px; text-align: center; }
+        footer span { color: #e69abb; }
+
+        .article-overlay {
+            position: fixed;
+            z-index: 5;
+            inset: 0;
+            overflow-y: auto;
+            background:
+                radial-gradient(ellipse at 5% 2%, rgba(255, 206, 225, .62), transparent 34rem),
+                radial-gradient(ellipse at 95% 12%, rgba(184, 211, 255, .68), transparent 38rem),
+                linear-gradient(145deg, #fff8fc 0%, #f6f7ff 51%, #f0f7ff 100%);
+        }
+        .article-overlay[hidden] { display: none; }
+        .article-page {
+            width: min(860px, 100%);
+            min-height: 100vh;
+            margin: 0 auto;
+            padding: 20px clamp(22px, 7vw, 82px) 90px;
+            border-right: 1px solid rgba(255,255,255,.85);
+            border-left: 1px solid rgba(255,255,255,.85);
+            background: rgba(255,255,255,.64);
+            box-shadow: 0 0 70px rgba(114,105,161,.1);
+        }
+        .article-toolbar {
+            position: sticky;
+            z-index: 1;
+            top: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 0 calc(clamp(22px, 7vw, 82px) * -1);
+            padding: 12px clamp(22px, 7vw, 82px);
+            border-bottom: 1px solid rgba(114,105,161,.08);
+            background: rgba(250,248,255,.85);
+            backdrop-filter: blur(14px);
+        }
+        .article-home-link {
+            border: 0;
+            background: transparent;
+            color: #766ca4;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 800;
+        }
+        .article-label { margin: 39px 0 12px; color: #8982b7; font-size: 11px; font-weight: 850; letter-spacing: .16em; }
+        .article-heading {
+            margin: 0 0 10px;
+            font-family: "Noto Serif SC", "Songti SC", serif;
+            font-size: clamp(30px, 5vw, 42px);
+            line-height: 1.5;
+        }
+        .article-meta { color: #9a96aa; font-size: 12px; }
+        .article-content { margin-top: 36px; color: #5e5b72; font-size: 16px; line-height: 2.05; }
+        .article-content p { margin: 0 0 24px; white-space: pre-wrap; }
+        .article-content h1, .article-content h2, .article-content h3,
+        .article-content h4, .article-content h5, .article-content h6 {
+            margin: 34px 0 14px;
+            color: #46415f;
+            font-family: "Noto Serif SC", "Songti SC", serif;
+            line-height: 1.5;
+        }
+        .article-content h1 { font-size: 1.8em; }
+        .article-content h2 { font-size: 1.55em; }
+        .article-content h3 { font-size: 1.3em; }
+        .article-content a { color: #776bae; text-decoration-color: #c7bde9; text-underline-offset: 3px; }
+        .article-content blockquote {
+            margin: 24px 0;
+            padding: 4px 18px;
+            border-left: 3px solid #d5c7ee;
+            color: #858098;
+        }
+        .article-content ul, .article-content ol { margin: 0 0 24px; padding-left: 1.5em; }
+        .article-content li { padding-left: .3em; }
+        .article-content ul.task-list { padding-left: 0; list-style: none; }
+        .article-content .task-list li { display: flex; align-items: baseline; gap: 9px; padding-left: 0; }
+        .article-content .task-list input { accent-color: #9c8bd1; }
+        .markdown-table-wrap {
+            overflow-x: auto;
+            margin: 26px 0;
+            border: 1px solid rgba(164,153,206,.2);
+            border-radius: 14px;
+            background: rgba(255,255,255,.7);
+        }
+        .markdown-table { width: 100%; border-collapse: collapse; font-size: .9em; line-height: 1.7; }
+        .markdown-table th, .markdown-table td { min-width: 90px; padding: 11px 15px; border-bottom: 1px solid rgba(164,153,206,.14); text-align: left; }
+        .markdown-table th { background: rgba(239,235,250,.72); color: #555071; font-weight: 800; }
+        .markdown-table tbody tr:last-child td { border-bottom: 0; }
+        .article-content hr { margin: 32px 0; border: 0; border-top: 1px solid var(--line); }
+        .article-content pre {
+            overflow-x: auto;
+            margin: 22px 0;
+            padding: 17px;
+            border: 1px solid rgba(164,153,206,.16);
+            border-radius: 15px;
+            background: #f7f5fc;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+        .article-content code { padding: .12em .35em; border-radius: 5px; background: #f0edf8; font-size: .9em; }
+        .article-content pre code { padding: 0; background: transparent; }
+        .markdown-image { display: block; max-width: 100%; max-height: 680px; margin: 24px auto; border-radius: 20px; object-fit: contain; }
+        .markdown-image-error { display: block; padding: 18px; border: 1px dashed var(--line); border-radius: 15px; color: #a45e79; font-size: 13px; }
+        .article-end { margin-top: 48px; color: #a09caf; font-size: 13px; text-align: center; }
+
+        @media (max-width: 760px) {
+            .hero { min-height: 250px; grid-template-columns: 1fr 135px; padding: 35px 31px; }
+            .hero-art { width: 118px; height: 118px; font-size: 48px; }
+            .post-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 540px) {
+            .shell { width: min(calc(100vw - 28px), 440px); }
+            .topbar { padding: 17px 0; }
+            .tiny-note { display: none; }
+            .button { min-height: 39px; padding: 0 12px; font-size: 12px; }
+            .hero { min-height: 230px; grid-template-columns: 1fr; padding: 29px 24px; }
+            .hero-art { position: absolute; right: 20px; bottom: 20px; width: 78px; height: 78px; font-size: 34px; opacity: .8; }
+            .hero-copy { max-width: 75%; }
+            .section-head { align-items: flex-start; flex-direction: column; margin-top: 32px; }
+            .search-wrap { width: 100%; }
+            .post-grid { grid-template-columns: 1fr; gap: 12px; }
+            .post-card { min-height: 220px; }
+            .article-page { padding-right: 22px; padding-left: 22px; }
+            .article-toolbar { margin-right: -22px; margin-left: -22px; padding-right: 22px; padding-left: 22px; }
+            .article-content { font-size: 15px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <header class="topbar">
+            <a class="brand" href="#" aria-label="挽枫的小站首页">
+                <span class="brand-mark" aria-hidden="true">✿</span>
+                <span>挽枫的小站</span>
+            </a>
+            <div class="top-actions">
+                <span class="tiny-note">蝉哭春去，雁泣秋来</span>
+            </div>
+        </header>
+
+        <main>
+            <section class="hero" aria-labelledby="welcome-title">
+                <div>
+                    <p class="eyebrow">A LITTLE CORNER OF MY OWN</p>
+                    <h1 id="welcome-title">你好呀，欢迎来到<br>挽枫的杂谈小筑。</h1>
+                    <p class="hero-copy">这里收集日常的闪光、路上的风景，还有那些想要认真记住的瞬间。愿你也能在这里，触及心底最柔软的地方。</p>
+                </div>
+                <div class="hero-art" aria-hidden="true">🌷<span class="sparkle one">✦</span><span class="sparkle two">✧</span></div>
+            </section>
+
+            <section aria-labelledby="posts-heading">
+                <div class="section-head">
+                    <div>
+                        <h2 class="section-title" id="posts-heading">小筑杂谈 <span aria-hidden="true">🏠</span></h2>
+                        <p class="section-subtitle">一些日常，一些灵感，还有一点点小欢喜。</p>
+                    </div>
+                    <label class="search-wrap">
+                        <span aria-hidden="true">⌕</span>
+                        <input class="search" id="search" type="search" placeholder="搜一搜文章..." aria-label="搜索文章">
+                    </label>
+                </div>
+                <nav class="filters" id="filters" aria-label="文章分类"></nav>
+                <div class="post-grid" id="post-grid" aria-live="polite"></div>
+            </section>
+        </main>
+        <footer>Powered by Coder-WanFeng using LOVE<span>♥</span></footer>
+    </div>
+
+    <div class="article-overlay" id="article-overlay" hidden>
+        <article class="article-page" aria-labelledby="article-title">
+            <div class="article-toolbar">
+                <a class="brand" href="#" id="article-brand" aria-label="返回首页">
+                    <span class="brand-mark" aria-hidden="true">✿</span>
+                    <span>挽枫的小站</span>
+                </a>
+                <button class="article-home-link" id="close-article" type="button">← 返回小站</button>
+            </div>
+            <p class="article-label" id="article-category"></p>
+            <h2 class="article-heading" id="article-title"></h2>
+            <div class="article-meta" id="article-meta"></div>
+            <div class="article-content" id="article-content"></div>
+            <p class="article-end">— 愿每个平凡日子，都有值得收藏的光 —</p>
+        </article>
+    </div>
+
+    <script>
+        "use strict";
+        // 直接在这里维护文章；chapter 是 Markdown 字符串数组，图片可写成 ![说明](images/flower.svg)。
+        // css 会在阅读文章时载入；script 保留为文章元数据，不会动态执行。
+        const posts = [
+            {
+                title: "欢迎来到挽枫的小站",
+                chapter: [
+                    "这里是挽枫发寄存思绪的地方。",
+                    "在这里，你能找到挽枫想要记住的点点滴滴。",
+                ],
+                category: "小站",
+                date: "2026-03-09",
+                icon: "✨"
+            }
+        ];
+
+        const grid = document.getElementById("post-grid");
+        const filters = document.getElementById("filters");
+        const searchInput = document.getElementById("search");
+        const articleOverlay = document.getElementById("article-overlay");
+        let activeCategory = "全部";
+        let currentArticleStyle;
+
+        function makeElement(tag, className, text) {
+            const element = document.createElement(tag);
+            if (className) element.className = className;
+            if (text !== undefined) element.textContent = text;
+            return element;
+        }
+
+        function getExcerpt(post) {
+            return post.chapter
+                .join(" ")
+                .replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1")
+                .replace(/[`*_~#]/g, "")
+                .slice(0, 100);
+        }
+
+        function filteredPosts() {
+            const query = searchInput.value.trim().toLocaleLowerCase();
+            return posts.filter((post) => {
+                const matchesCategory = activeCategory === "全部" || (post.category || "随笔") === activeCategory;
+                const searchable = [post.title, post.category, getExcerpt(post)]
+                    .filter(Boolean).join(" ").toLocaleLowerCase();
+                return matchesCategory && searchable.includes(query);
+            });
+        }
+
+        function renderFilters() {
+            const categories = ["全部", ...new Set(posts.map((post) => post.category || "随笔"))];
+            if (!categories.includes(activeCategory)) activeCategory = "全部";
+            filters.replaceChildren();
+            categories.forEach((category) => {
+                const button = makeElement("button", `filter${category === activeCategory ? " active" : ""}`, category);
+                button.type = "button";
+                button.setAttribute("aria-pressed", String(category === activeCategory));
+                button.addEventListener("click", () => {
+                    activeCategory = category;
+                    renderFilters();
+                    renderPosts();
+                });
+                filters.append(button);
+            });
+        }
+
+        function renderPosts() {
+            grid.replaceChildren();
+            const visible = filteredPosts();
+            if (!visible.length) {
+                grid.append(makeElement("div", "empty-state", "暂时没有找到这篇杂谈，换个关键词试试看吧 ☁️"));
+                return;
+            }
+            visible.forEach((post) => {
+                const card = makeElement("button", "post-card");
+                card.type = "button";
+                const top = makeElement("span", "post-card-top");
+                top.append(makeElement("span", "post-icon", post.icon || "📖"));
+                top.append(makeElement("time", "post-date", post.date || "刚刚"));
+                const category = makeElement("span", "post-category", post.category || "随笔");
+                const title = makeElement("span", "post-title", post.title);
+                const excerpt = makeElement("span", "post-excerpt", getExcerpt(post));
+                const more = makeElement("span", "read-more", "读一读这篇杂谈　→");
+                card.append(top, category, title, excerpt, more);
+                card.setAttribute("aria-label", `阅读：${post.title}`);
+                card.addEventListener("click", () => openArticle(post));
+                grid.append(card);
+            });
+        }
+
+        function render() {
+            renderFilters();
+            renderPosts();
+        }
+
+        function appendTextWithBreaks(container, text) {
+            text.split("\n").forEach((line, index) => {
+                if (index > 0) container.append(document.createElement("br"));
+                if (line) container.append(document.createTextNode(line));
+            });
+        }
+
+        function safeMarkdownUrl(value, isImage) {
+            const url = value.trim();
+            if (/^(https?:)/i.test(url) || /^(\/|\.\/|\.\.\/|#)/.test(url) || !/^[a-z][a-z\d+.-]*:/i.test(url)) {
+                return url;
+            }
+            if (!isImage && /^mailto:/i.test(url)) return url;
+            return "";
+        }
+
+        function renderInlineMarkdown(container, text) {
+            const tokens = /!\[([^\]]*)\]\((<[^>]+>|[^\s)]+)(?:\s+["']([^"']*)["'])?\)|\[([^\]]+)\]\((<[^>]+>|[^\s)]+)(?:\s+["']([^"']*)["'])?\)|\*\*(.+?)\*\*|__(.+?)__|\*(.+?)\*|_(.+?)_|~~(.+?)~~|`([^`]+)`/g;
+            let lastIndex = 0;
+            let match;
+
+            while ((match = tokens.exec(text)) !== null) {
+                appendTextWithBreaks(container, text.slice(lastIndex, match.index));
+                const imageUrl = match[2];
+                const linkUrl = match[5];
+                if (match[1] !== undefined) {
+                    const url = safeMarkdownUrl(imageUrl.replace(/^<|>$/g, ""), true);
+                    if (!url) {
+                        appendTextWithBreaks(container, match[0]);
+                    } else {
+                        const image = makeElement("img", "markdown-image");
+                        image.src = url;
+                        image.alt = match[1];
+                        image.loading = "lazy";
+                        image.decoding = "async";
+                        if (match[3]) image.title = match[3];
+                        image.addEventListener("error", () => {
+                            image.replaceWith(makeElement("span", "markdown-image-error", `图片加载失败：${url}`));
+                        }, { once: true });
+                        container.append(image);
+                    }
+                } else if (match[4] !== undefined) {
+                    const url = safeMarkdownUrl(linkUrl.replace(/^<|>$/g, ""), false);
+                    if (!url) {
+                        appendTextWithBreaks(container, match[0]);
+                    } else {
+                        const link = makeElement("a");
+                        link.href = url;
+                        if (match[6]) link.title = match[6];
+                        if (/^https?:/i.test(url)) {
+                            link.target = "_blank";
+                            link.rel = "noopener noreferrer";
+                        }
+                        renderInlineMarkdown(link, match[4]);
+                        container.append(link);
+                    }
+                } else if (match[7] !== undefined || match[8] !== undefined) {
+                    const strong = makeElement("strong");
+                    renderInlineMarkdown(strong, match[7] || match[8]);
+                    container.append(strong);
+                } else if (match[9] !== undefined || match[10] !== undefined) {
+                    const emphasis = makeElement("em");
+                    renderInlineMarkdown(emphasis, match[9] || match[10]);
+                    container.append(emphasis);
+                } else if (match[11] !== undefined) {
+                    const deletion = makeElement("del");
+                    renderInlineMarkdown(deletion, match[11]);
+                    container.append(deletion);
+                } else {
+                    container.append(makeElement("code", "", match[12]));
+                }
+                lastIndex = tokens.lastIndex;
+            }
+            appendTextWithBreaks(container, text.slice(lastIndex));
+        }
+
+        function splitTableRow(line) {
+            let row = line.trim();
+            if (row.startsWith("|")) row = row.slice(1);
+            if (row.endsWith("|") && !row.endsWith("\\|")) row = row.slice(0, -1);
+
+            const cells = [];
+            let cell = "";
+            let escaped = false;
+            let inCode = false;
+            for (const character of row) {
+                if (character === "`" && !escaped) inCode = !inCode;
+                if (character === "|" && !escaped && !inCode) {
+                    cells.push(cell.trim());
+                    cell = "";
+                } else {
+                    cell += character;
+                }
+                if (character === "\\" && !escaped) escaped = true;
+                else escaped = false;
+            }
+            cells.push(cell.trim());
+            return cells;
+        }
+
+        function getTableDefinition(lines, index) {
+            if (index + 1 >= lines.length || !lines[index].includes("|")) return null;
+            const headers = splitTableRow(lines[index]);
+            const separators = splitTableRow(lines[index + 1]);
+            if (!headers.length || headers.length !== separators.length) return null;
+
+            const alignments = separators.map((separator) => {
+                if (!/^:?-{3,}:?$/.test(separator)) return null;
+                if (separator.startsWith(":") && separator.endsWith(":")) return "center";
+                if (separator.endsWith(":")) return "right";
+                if (separator.startsWith(":")) return "left";
+                return "";
+            });
+            return alignments.every((alignment) => alignment !== null)
+                ? { headers, alignments }
+                : null;
+        }
+
+        function isMarkdownBlockStart(lines, index) {
+            const line = lines[index];
+            return /^(#{1,6})\s+/.test(line) ||
+                /^\s*(?:```|~~~)/.test(line) ||
+                /^\s*>/.test(line) ||
+                /^\s*(?:[-+*]|\d+[.)])\s+/.test(line) ||
+                /^\s*(?:-{3,}|_{3,}|\*{3,})\s*$/.test(line) ||
+                getTableDefinition(lines, index) !== null;
+        }
+
+        function renderMarkdown(markdown, container) {
+            const lines = markdown.split(/\r?\n/);
+            let index = 0;
+
+            while (index < lines.length) {
+                const line = lines[index];
+                if (!line.trim()) {
+                    index += 1;
+                    continue;
+                }
+
+                const tableDefinition = getTableDefinition(lines, index);
+                if (tableDefinition) {
+                    const wrapper = makeElement("div", "markdown-table-wrap");
+                    const table = makeElement("table", "markdown-table");
+                    const head = makeElement("thead");
+                    const headerRow = makeElement("tr");
+                    tableDefinition.headers.forEach((text, column) => {
+                        const cell = makeElement("th");
+                        cell.scope = "col";
+                        if (tableDefinition.alignments[column]) cell.style.textAlign = tableDefinition.alignments[column];
+                        renderInlineMarkdown(cell, text);
+                        headerRow.append(cell);
+                    });
+                    head.append(headerRow);
+                    table.append(head);
+                    const body = makeElement("tbody");
+                    index += 2;
+                    while (index < lines.length && lines[index].trim() && lines[index].includes("|")) {
+                        const values = splitTableRow(lines[index]);
+                        const row = makeElement("tr");
+                        tableDefinition.headers.forEach((_, column) => {
+                            const cell = makeElement("td");
+                            if (tableDefinition.alignments[column]) cell.style.textAlign = tableDefinition.alignments[column];
+                            renderInlineMarkdown(cell, values[column] || "");
+                            row.append(cell);
+                        });
+                        body.append(row);
+                        index += 1;
+                    }
+                    table.append(body);
+                    wrapper.append(table);
+                    container.append(wrapper);
+                    continue;
+                }
+
+                const fence = line.match(/^\s*(```+|~~~+)/);
+                if (fence) {
+                    const codeLines = [];
+                    const closingFence = new RegExp("^\\s*" + fence[1][0] + "{" + fence[1].length + ",}\\s*$");
+                    index += 1;
+                    while (index < lines.length && !closingFence.test(lines[index])) {
+                        codeLines.push(lines[index]);
+                        index += 1;
+                    }
+                    if (index < lines.length) index += 1;
+                    const pre = makeElement("pre");
+                    pre.append(makeElement("code", "", codeLines.join("\n")));
+                    container.append(pre);
+                    continue;
+                }
+
+                const heading = line.match(/^(#{1,6})\s+(.+?)\s*#*\s*$/);
+                if (heading) {
+                    const element = makeElement(`h${heading[1].length}`);
+                    renderInlineMarkdown(element, heading[2]);
+                    container.append(element);
+                    index += 1;
+                    continue;
+                }
+
+                if (/^\s*(?:-{3,}|_{3,}|\*{3,})\s*$/.test(line)) {
+                    container.append(document.createElement("hr"));
+                    index += 1;
+                    continue;
+                }
+
+                if (/^\s*>/.test(line)) {
+                    const quoteLines = [];
+                    while (index < lines.length && /^\s*>/.test(lines[index])) {
+                        quoteLines.push(lines[index].replace(/^\s*>\s?/, ""));
+                        index += 1;
+                    }
+                    const quote = makeElement("blockquote");
+                    renderMarkdown(quoteLines.join("\n"), quote);
+                    container.append(quote);
+                    continue;
+                }
+
+                const listItem = line.match(/^\s*([-+*]|\d+[.)])\s+(.+)$/);
+                if (listItem) {
+                    const ordered = /^\d/.test(listItem[1]);
+                    const list = makeElement(ordered ? "ol" : "ul");
+                    if (ordered) list.start = Number.parseInt(listItem[1], 10);
+                    while (index < lines.length) {
+                        const item = lines[index].match(/^\s*([-+*]|\d+[.)])\s+(.+)$/);
+                        if (!item || /^\d/.test(item[1]) !== ordered) break;
+                        const li = makeElement("li");
+                        const task = item[2].match(/^\[([ xX])\]\s+(.*)$/);
+                        if (task && !ordered) {
+                            list.classList.add("task-list");
+                            const checkbox = document.createElement("input");
+                            checkbox.type = "checkbox";
+                            checkbox.disabled = true;
+                            checkbox.checked = task[1].toLowerCase() === "x";
+                            li.append(checkbox);
+                            renderInlineMarkdown(li, task[2]);
+                        } else {
+                            renderInlineMarkdown(li, item[2]);
+                        }
+                        list.append(li);
+                        index += 1;
+                    }
+                    container.append(list);
+                    continue;
+                }
+
+                const paragraphLines = [];
+                while (index < lines.length && lines[index].trim() && !isMarkdownBlockStart(lines, index)) {
+                    paragraphLines.push(lines[index]);
+                    index += 1;
+                }
+                if (paragraphLines.length) {
+                    const paragraph = makeElement("p");
+                    renderInlineMarkdown(paragraph, paragraphLines.join("\n"));
+                    container.append(paragraph);
+                } else {
+                    index += 1;
+                }
+            }
+        }
+
+        function openArticle(post) {
+            document.getElementById("article-category").textContent = post.category || "随笔";
+            document.getElementById("article-title").textContent = post.title;
+            document.getElementById("article-meta").textContent = post.date || "刚刚发布";
+            const content = document.getElementById("article-content");
+            content.replaceChildren();
+            post.chapter.forEach((markdown) => renderMarkdown(markdown, content));
+            if (currentArticleStyle) currentArticleStyle.remove();
+            currentArticleStyle = null;
+            if (post.css) {
+                currentArticleStyle = document.createElement("style");
+                currentArticleStyle.textContent = post.css;
+                document.head.append(currentArticleStyle);
+            }
+            articleOverlay.hidden = false;
+            articleOverlay.scrollTop = 0;
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeArticle() {
+            articleOverlay.hidden = true;
+            document.body.style.overflow = "";
+            if (currentArticleStyle) currentArticleStyle.remove();
+            currentArticleStyle = null;
+        }
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && !articleOverlay.hidden) closeArticle();
+        });
+        document.getElementById("close-article").addEventListener("click", closeArticle);
+        document.getElementById("article-brand").addEventListener("click", (event) => {
+            event.preventDefault();
+            closeArticle();
+        });
+        searchInput.addEventListener("input", renderPosts);
+
+        render();
+    </script>
+</body>
+</html>
